@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis apuntes de Obstetricia</title>
+<meta name="theme-color" content="#fff4f8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff4f8;
+    --card: #ffffff;
+    --ink: #4b3343;
+    --muted: #9b8291;
+    --line: #f3dbe5;
+    --pink: #ec6a9a;
+    --pink-soft: #ffe1ec;
+    --lilac: #b69cf0;
+    --lilac-soft: #efe7ff;
+    --mint: #7fcfb8;
+    --mint-soft: #ddf5ee;
+    --peach: #ffb08a;
+    --peach-soft: #ffeadf;
+    --sky: #8cc3f0;
+    --sky-soft: #e2f0fc;
+    --butter: #f0c95a;
+    --butter-soft: #fff5d6;
+    --radius: 22px;
+    --shadow: 0 6px 22px rgba(236, 106, 154, .12);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Nunito", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 0%, #ffe3ee 0, transparent 40%),
+      radial-gradient(circle at 100% 20%, #efe7ff 0, transparent 35%),
+      var(--bg);
+    min-height: 100vh;
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+  h1, h2, h3, .fredoka { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 18px; }
+
+  /* Encabezado */
+  header { padding: 26px 0 8px; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .hello { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+  .hello .heart { display: inline-block; animation: beat 1.6s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } }
+  .sub { margin: 6px 0 0; color: var(--muted); }
+  .icon-btn {
+    border: none; background: var(--card); width: 44px; height: 44px; border-radius: 50%;
+    box-shadow: var(--shadow); font-size: 1.2rem; flex-shrink: 0;
+  }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 6px; }
+  .stat { background: var(--card); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .stat b { display: block; font-family: "Fredoka", sans-serif; font-size: 1.5rem; }
+  .stat span { font-size: .82rem; color: var(--muted); }
+  .stat:nth-child(1) b { color: var(--pink); }
+  .stat:nth-child(2) b { color: var(--lilac); }
+  .stat:nth-child(3) b { color: var(--mint); }
+
+  /* Vistas */
+  .view { display: none; animation: fade .25s ease; }
+  .view.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .view h2 { font-size: 1.3rem; margin: 22px 0 12px; }
+
+  .search {
+    width: 100%; border: 2px solid var(--line); background: var(--card); border-radius: 999px;
+    padding: 12px 18px 12px 44px; outline: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%239b8291' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 16px center;
+  }
+  .search:focus { border-color: var(--pink); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    border: none; border-radius: 999px; padding: 7px 14px; white-space: nowrap;
+    background: var(--card); color: var(--muted); font-weight: 700; font-size: .88rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  }
+  .chip.on { background: var(--pink); color: #fff; }
+
+  /* Tarjetas de apuntes */
+  .list { display: grid; gap: 12px; margin-top: 12px; }
+  .note {
+    background: var(--card); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+    border-left: 6px solid var(--c, var(--pink));
+  }
+  .note-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    background: var(--cs, var(--pink-soft)); color: var(--ink); border-radius: 999px;
+    padding: 3px 11px; font-size: .78rem; font-weight: 700;
+  }
+  .tag.type { background: var(--lilac-soft); }
+  .date { margin-left: auto; color: var(--muted); font-size: .8rem; }
+  .note-body {
+    margin: 10px 0 0; white-space: pre-wrap; line-height: 1.55;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .note.open .note-body { -webkit-line-clamp: unset; }
+  .answer { margin-top: 10px; padding: 10px 12px; background: var(--mint-soft); border-radius: 14px; white-space: pre-wrap; }
+  .note-actions { display: flex; gap: 6px; margin-top: 10px; justify-content: flex-end; }
+  .mini {
+    border: none; background: transparent; border-radius: 12px; padding: 6px 10px; color: var(--muted); font-weight: 700;
+  }
+  .mini:hover { background: var(--pink-soft); color: var(--ink); }
+  .star.on { color: var(--butter); }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 20px; }
+  .empty .big { font-size: 3rem; display: block; margin-bottom: 8px; }
+
+  /* Estudiar */
+  .study-filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .select {
+    border: 2px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 14px; outline: none;
+  }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--muted); }
+  .toggle input { accent-color: var(--pink); width: 18px; height: 18px; }
+  .flip { perspective: 1200px; margin: 18px 0 14px; cursor: pointer; }
+  .flip-inner {
+    position: relative; min-height: 280px; transition: transform .6s cubic-bezier(.3,.7,.3,1);
+    transform-style: preserve-3d;
+  }
+  .flip.flipped .flip-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 28px; padding: 28px; backface-visibility: hidden;
+    display: flex; flex-direction: column; justify-content: center; box-shadow: 0 12px 34px rgba(182,156,240,.25);
+    overflow: auto;
+  }
+  .front { background: linear-gradient(145deg, #ffd9e7, #e9defd); text-align: center; }
+  .front .q { font-family: "Fredoka", sans-serif; font-size: 1.35rem; margin: 10px 0; }
+  .back { background: var(--card); transform: rotateY(180deg); white-space: pre-wrap; line-height: 1.6; }
+  .hint { color: var(--muted); font-size: .85rem; }
+  .study-bar { display: flex; gap: 10px; }
+  .btn {
+    border: none; border-radius: 999px; padding: 13px 20px; font-weight: 700; flex: 1;
+    background: var(--card); box-shadow: var(--shadow);
+  }
+  .btn.primary { background: var(--pink); color: #fff; }
+  .btn.ghost { background: transparent; box-shadow: none; color: var(--muted); }
+  .btn.danger { color: #d0476f; }
+  .progress { text-align: center; color: var(--muted); font-size: .9rem; margin-top: 12px; }
+
+  /* Preguntas */
+  .q-card textarea { margin-top: 10px; }
+  .q-save { margin-top: 8px; padding: 9px 16px; flex: none; }
+
+  /* Glosario */
+  .term { background: var(--card); border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .term h3 { margin: 0 0 4px; font-size: 1.05rem; color: var(--pink); }
+  .term p { margin: 0; line-height: 1.5; }
+  .note-small { color: var(--muted); font-size: .85rem; margin-top: 14px; }
+
+  /* Barra inferior */
+  nav.tabbar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom));
+    width: min(520px, calc(100% - 24px)); background: rgba(255,255,255,.92); backdrop-filter: blur(12px);
+    border-radius: 28px; box-shadow: 0 10px 30px rgba(75,51,67,.14);
+    display: grid; grid-template-columns: 1fr 1fr 74px 1fr 1fr; align-items: center; padding: 8px; z-index: 10;
+  }
+  .tab {
+    border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: .72rem; font-weight: 700; color: var(--muted); padding: 6px 0; border-radius: 18px;
+  }
+  .tab .ic { font-size: 1.3rem; filter: grayscale(.6); transition: transform .2s; }
+  .tab.on { color: var(--pink); }
+  .tab.on .ic { filter: none; transform: translateY(-2px) scale(1.1); }
+  .fab {
+    width: 62px; height: 62px; margin: -30px auto 0; border-radius: 50%; border: 5px solid var(--bg);
+    background: linear-gradient(145deg, var(--pink), #f59bbb); color: #fff; font-size: 2rem; line-height: 1;
+    box-shadow: 0 8px 20px rgba(236,106,154,.45);
+  }
+
+  /* Diálogos */
+  dialog {
+    border: none; border-radius: 28px; padding: 0; width: min(560px, calc(100% - 24px));
+    max-height: calc(100% - 40px); box-shadow: 0 20px 60px rgba(75,51,67,.25); color: var(--ink);
+  }
+  dialog::backdrop { background: rgba(75,51,67,.35); backdrop-filter: blur(3px); }
+  .dlg { padding: 24px; }
+  .dlg h2 { margin: 0 0 16px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--pink-soft); border-radius: 999px; padding: 4px; margin-bottom: 14px; }
+  .seg button { border: none; background: none; border-radius: 999px; padding: 9px; font-weight: 700; color: var(--muted); }
+  .seg button.on { background: var(--card); color: var(--pink); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  label.f { display: block; font-weight: 700; font-size: .88rem; margin: 12px 0 6px; }
+  .input, textarea.input {
+    width: 100%; border: 2px solid var(--line); border-radius: 16px; padding: 11px 14px; outline: none; background: #fffafc;
+  }
+  .input:focus { border-color: var(--pink); background: #fff; }
+  textarea.input { min-height: 120px; resize: vertical; line-height: 1.5; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; font-weight: 700; }
+  .check input { accent-color: var(--pink); width: 20px; height: 20px; }
+  .dlg-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .hidden { display: none !important; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
+    background: var(--ink); color: #fff; padding: 11px 20px; border-radius: 999px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: .3s; z-index: 50; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin: 30px 0 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div>
+        <h1 class="hello" id="hello">Hola <span class="heart">💗</span></h1>
+        <p class="sub" id="subtitle">¿Qué aprendemos hoy?</p>
+      </div>
+      <button class="icon-btn" id="btnSettings" aria-label="Ajustes">⚙️</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stNotes">0</b><span>apuntes</span></div>
+      <div class="stat"><b id="stPending">0</b><span>por responder</span></div>
+      <div class="stat"><b id="stImp">0</b><span>importantes</span></div>
+    </div>
+  </header>
+
+  <!-- Apuntes -->
+  <section class="view active" id="view-notes">
+    <h2>📚 Mis apuntes</h2>
+    <input class="search" id="search" type="search" placeholder="Buscar en tus apuntes…">
+    <div class="chips" id="chips"></div>
+    <div class="list" id="notesList"></div>
+  </section>
+
+  <!-- Estudiar -->
+  <section class="view" id="view-study">
+    <h2>🧠 Hora de repasar</h2>
+    <div class="study-filters">
+      <select class="select" id="studyTema"></select>
+      <label class="toggle"><input type="checkbox" id="studyImp"> Solo 📌</label>
+    </div>
+    <div id="studyArea"></div>
+  </section>
+
+  <!-- Preguntas -->
+  <section class="view" id="view-questions">
+    <h2>💭 Mis preguntas</h2>
+    <div id="questionsArea"></div>
+  </section>
+
+  <!-- Glosario -->
+  <section class="view" id="view-glossary">
+    <h2>📖 Glosario</h2>
+    <input class="search" id="glossSearch" type="search" placeholder="Buscar un término…">
+    <div class="list" id="glossList"></div>
+    <p class="note-small">Definiciones de repaso. Compáralas siempre con la guía o el protocolo de tu curso.</p>
+  </section>
+
+  <footer>Hecho con mucho cariño 🌸</footer>
+</div>
+
+<nav class="tabbar">
+  <button class="tab on" data-view="notes"><span class="ic">📚</span>Apuntes</button>
+  <button class="tab" data-view="study"><span class="ic">🧠</span>Repasar</button>
+  <button class="fab" id="btnAdd" aria-label="Nuevo apunte">+</button>
+  <button class="tab" data-view="questions"><span class="ic">💭</span>Preguntas</button>
+  <button class="tab" data-view="glossary"><span class="ic">📖</span>Glosario</button>
+</nav>
+
+<!-- Editor -->
+<dialog id="dlgEdit">
+  <form class="dlg" id="formEdit" method="dialog">
+    <h2 id="editTitle">Nuevo apunte ✏️</h2>
+    <div class="seg" id="segTipo">
+      <button type="button" data-tipo="Apunte" class="on">📝 Apunte</button>
+      <button type="button" data-tipo="Pregunta">💭 Pregunta</button>
+    </div>
+    <div class="row">
+      <div>
+        <label class="f" for="fTema">Tema</label>
+        <input class="input" id="fTema" list="dlTemas" placeholder="Ej.: Preeclampsia" required autocomplete="off">
+      </div>
+      <div>
+        <label class="f" for="fSub">Subtema</label>
+        <input class="input" id="fSub" list="dlSubs" placeholder="General" autocomplete="off">
+      </div>
+    </div>
+    <label class="f" for="fContent" id="lblContent">Tu apunte</label>
+    <textarea class="input" id="fContent" required></textarea>
+    <div id="boxAnswer" class="hidden">
+      <label class="f" for="fAnswer">Respuesta (puedes dejarla para después)</label>
+      <textarea class="input" id="fAnswer"></textarea>
+    </div>
+    <label class="check"><input type="checkbox" id="fImp"> 📌 Es importante</label>
+    <div class="dlg-actions">
+      <button type="button" class="btn ghost danger hidden" id="btnDelete">Borrar</button>
+      <button type="button" class="btn ghost" id="btnCancel">Cancelar</button>
+      <button type="submit" class="btn primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Ajustes -->
+<dialog id="dlgSettings">
+  <div class="dlg">
+    <h2>⚙️ Ajustes</h2>
+    <label class="f" for="sName">¿Cómo te llamas?</label>
+    <input class="input" id="sName" placeholder="Tu nombre" maxlength="30">
+    <label class="f">Copia de seguridad</label>
+    <p class="hint" style="margin-top:0">Tus apuntes se guardan en este navegador. Descarga una copia de vez en cuando, o para pasarlos a otro dispositivo.</p>
+    <div class="dlg-actions" style="margin-top:8px">
+      <button class="btn" id="btnExport">⬇️ Descargar copia</button>
+      <button class="btn" id="btnImport">⬆️ Importar</button>
+    </div>
+    <p class="hint">Puedes importar la copia descargada aquí (.json) o el <b>apuntes.csv</b> de la app anterior.</p>
+    <input type="file" id="fileImport" accept=".json,.csv,text/csv,application/json" class="hidden">
+    <div class="dlg-actions">
+      <button class="btn primary" id="btnCloseSettings">Listo</button>
+    </div>
+  </div>
+</dialog>
+
+<datalist id="dlTemas"></datalist>
+<datalist id="dlSubs"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== Contenido ===================== */
+// Escribe aquí su nombre para que ya aparezca al abrir la página (también se puede cambiar en ⚙️).
+const NOMBRE_INICIAL = "";
+
+const TEMAS = {
+  "Atención prenatal": ["Controles", "Exámenes", "Suplementación", "Signos de alarma"],
+  "Síndromes hipertensivos": ["Hipertensión gestacional", "Hipertensión crónica", "Preeclampsia sobreagregada"],
+  "Preeclampsia": ["Sin criterios de severidad", "Con criterios de severidad", "Eclampsia", "Síndrome HELLP", "Manejo"],
+  "Diabetes gestacional": ["Diagnóstico", "Control", "Riesgos"],
+  "Hemorragia de la primera mitad": ["Aborto", "Embarazo ectópico", "Enfermedad trofoblástica"],
+  "Hemorragia de la segunda mitad": ["Placenta previa", "Desprendimiento de placenta", "Rotura uterina"],
+  "Parto prematuro": ["Causas", "Tratamiento", "Prevención"],
+  "Rotura prematura de membranas": ["Diagnóstico", "Manejo", "Complicaciones"],
+  "Corioamnionitis": ["Diagnóstico", "Tratamiento", "Complicaciones"],
+  "Trabajo de parto": ["Periodos", "Partograma", "Mecanismo del parto"],
+  "Cesárea": ["Indicaciones", "Postoperatorio", "Complicaciones"],
+  "Puerperio": ["Fisiológico", "Complicaciones", "Cuidados", "Lactancia"],
+  "Embarazo adolescente": ["Riesgos", "Atención", "Aspectos psicosociales"],
+};
+
+const GLOSARIO = {
+  "Aborto": "Interrupción del embarazo antes de las 22 semanas o con un feto de menos de 500 g.",
+  "Cesárea": "Nacimiento del feto mediante una incisión en la pared abdominal y en el útero.",
+  "Corioamnionitis": "Infección intraamniótica: inflamación o infección del líquido amniótico, las membranas, la placenta o la decidua.",
+  "Desprendimiento de placenta": "Separación de una placenta normalmente insertada antes del nacimiento del feto.",
+  "Diabetes gestacional": "Diabetes diagnosticada por primera vez en el 2.º o 3.º trimestre, que no era claramente preexistente.",
+  "Eclampsia": "Convulsiones tónico-clónicas en una gestante con preeclampsia, sin otra causa que las explique.",
+  "Embarazo ectópico": "Implantación del embrión fuera de la cavidad uterina, sobre todo en la trompa.",
+  "Parto prematuro": "Nacimiento antes de las 37 semanas completas de gestación.",
+  "Placenta previa": "Placenta implantada sobre el orificio cervical interno o muy cerca de él.",
+  "Preeclampsia": "Hipertensión (≥ 140/90 mmHg) que aparece después de las 20 semanas, con proteinuria o, aun sin ella, con signos de daño en órganos (plaquetas bajas, alteración hepática o renal, cefalea, alteraciones visuales, edema pulmonar).",
+  "Puerperio": "Periodo desde la salida de la placenta hasta unas 6 semanas (42 días) después del parto.",
+  "Rotura prematura de membranas": "Rotura de las membranas ovulares antes del inicio del trabajo de parto.",
+  "Síndrome HELLP": "Hemólisis, enzimas hepáticas elevadas y plaquetas bajas; forma grave de preeclampsia.",
+};
+
+const FRASES = [
+  "¿Qué aprendemos hoy?", "Un apunte a la vez 🌷", "Futura obstetra en proceso ✨",
+  "Hoy también lo vas a lograr 💪", "Cada repaso cuenta 📖",
+];
+
+const COLORES = [
+  ["var(--pink)", "var(--pink-soft)"], ["var(--lilac)", "var(--lilac-soft)"],
+  ["var(--mint)", "var(--mint-soft)"], ["var(--peach)", "var(--peach-soft)"],
+  ["var(--sky)", "var(--sky-soft)"], ["var(--butter)", "var(--butter-soft)"],
+];
+
+/* ===================== Datos ===================== */
+const KEY = "obstetricia-apuntes-v1";
+const KEY_NAME = "obstetricia-nombre";
+let notes = [];
+try { notes = JSON.parse(localStorage.getItem(KEY)) || []; } catch { notes = []; }
+
+const save = () => localStorage.setItem(KEY, JSON.stringify(notes));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+function colorFor(tema) {
+  let h = 0;
+  for (const ch of tema) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return COLORES[h % COLORES.length];
+}
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
+}
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ===================== Encabezado ===================== */
+function renderHeader() {
+  const name = localStorage.getItem(KEY_NAME) ?? NOMBRE_INICIAL;
+  $("#hello").innerHTML = `Hola${name ? ", " + esc(name) : ""} <span class="heart">💗</span>`;
+  $("#subtitle").textContent = FRASES[new Date().getDate() % FRASES.length];
+  const apuntes = notes.filter((n) => n.tipo === "Apunte").length;
+  $("#stNotes").textContent = apuntes;
+  $("#stPending").textContent = notes.filter((n) => n.tipo === "Pregunta" && !n.respuesta.trim()).length;
+  $("#stImp").textContent = notes.filter((n) => n.importante).length;
+}
+
+/* ===================== Apuntes ===================== */
+let filtro = "todos";
+
+function noteCard(n) {
+  const [c, cs] = colorFor(n.tema);
+  const sub = n.subtema && n.subtema !== "General" ? ` · ${esc(n.subtema)}` : "";
+  return `
+    <article class="note" style="--c:${c};--cs:${cs}" data-id="${n.id}">
+      <div class="note-head">
+        <span class="tag">${esc(n.tema)}${sub}</span>
+        ${n.tipo === "Pregunta" ? '<span class="tag type">💭 Pregunta</span>' : ""}
+        <span class="date">${fmtDate(n.fecha)}</span>
+      </div>
+      <p class="note-body">${esc(n.contenido)}</p>
+      ${n.tipo === "Pregunta" && n.respuesta ? `<div class="answer">✅ ${esc(n.respuesta)}</div>` : ""}
+      <div class="note-actions">
+        <button class="mini star ${n.importante ? "on" : ""}" data-act="star" aria-label="Importante">${n.importante ? "★" : "☆"}</button>
+        <button class="mini" data-act="edit">✏️ Editar</button>
+      </div>
+    </article>`;
+}
+
+function renderNotes() {
+  const temas = [...new Set(notes.map((n) => n.tema))].sort((a, b) => a.localeCompare(b, "es"));
+  if (filtro !== "todos" && filtro !== "imp" && !temas.includes(filtro)) filtro = "todos";
+  $("#chips").innerHTML =
+    `<button class="chip ${filtro === "todos" ? "on" : ""}" data-f="todos">Todos</button>` +
+    `<button class="chip ${filtro === "imp" ? "on" : ""}" data-f="imp">📌 Importantes</button>` +
+    temas.map((t) => `<button class="chip ${filtro === t ? "on" : ""}" data-f="${esc(t)}">${esc(t)}</button>`).join("");
+
+  const q = norm($("#search").value);
+  let list = [...notes].sort((a, b) => (b.fecha > a.fecha ? 1 : -1));
+  if (filtro === "imp") list = list.filter((n) => n.importante);
+  else if (filtro !== "todos") list = list.filter((n) => n.tema === filtro);
+  if (q) list = list.filter((n) => norm([n.tema, n.subtema, n.contenido, n.respuesta].join(" ")).includes(q));
+
+  $("#notesList").innerHTML = list.length
+    ? list.map(noteCard).join("")
+    : notes.length
+      ? `<div class="empty"><span class="big">🔍</span>No encontré nada con ese filtro.</div>`
+      : `<div class="empty"><span class="big">🌱</span>Todavía no hay apuntes.<br>Toca el botón <b>+</b> para escribir el primero.</div>`;
+}
+
+$("#chips").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  filtro = b.dataset.f;
+  renderNotes();
+});
+$("#search").addEventListener("input", renderNotes);
+
+$("#notesList").addEventListener("click", (e) => {
+  const card = e.target.closest(".note");
+  if (!card) return;
+  const n = notes.find((x) => x.id === card.dataset.id);
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "star") {
+    n.importante = !n.importante;
+    save(); renderAll();
+    toast(n.importante ? "Marcado como importante ⭐" : "Ya no es importante");
+  } else if (act === "edit") {
+    openEditor(n);
+  } else {
+    card.classList.toggle("open");
+  }
+});
+
+/* ===================== Editor ===================== */
+let editing = null;
+let tipoSel = "Apunte";
+
+function setTipo(t) {
+  tipoSel = t;
+  document.querySelectorAll("#segTipo button").forEach((b) => b.classList.toggle("on", b.dataset.tipo === t));
+  $("#boxAnswer").classList.toggle("hidden", t !== "Pregunta");
+  $("#lblContent").textContent = t === "Pregunta" ? "Tu pregunta" : "Tu apunte";
+}
+function fillSubs() {
+  const subs = TEMAS[$("#fTema").value.trim()] || [];
+  $("#dlSubs").innerHTML = ["General", ...subs].map((s) => `<option value="${esc(s)}">`).join("");
+}
+function openEditor(n = null, tipo = "Apunte") {
+  editing = n;
+  $("#editTitle").textContent = n ? "Editar ✏️" : "Nuevo ✏️";
+  $("#fTema").value = n?.tema ?? "";
+  $("#fSub").value = n && n.subtema !== "General" ? n.subtema : "";
+  $("#fContent").value = n?.contenido ?? "";
+  $("#fAnswer").value = n?.respuesta ?? "";
+  $("#fImp").checked = !!n?.importante;
+  $("#btnDelete").classList.toggle("hidden", !n);
+  setTipo(n?.tipo ?? tipo);
+  fillSubs();
+  $("#dlgEdit").showModal();
+  if (!n) $("#fTema").focus();
+}
+
+$("#segTipo").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setTipo(b.dataset.tipo); });
+$("#fTema").addEventListener("input", fillSubs);
+$("#btnAdd").addEventListener("click", () => openEditor());
+$("#btnCancel").addEventListener("click", () => $("#dlgEdit").close());
+$("#btnDelete").addEventListener("click", () => {
+  if (!editing || !confirm("¿Borrar este apunte? No se puede deshacer.")) return;
+  notes = notes.filter((x) => x.id !== editing.id);
+  save(); $("#dlgEdit").close(); renderAll(); toast("Apunte borrado 🗑️");
+});
+$("#formEdit").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const data = {
+    tipo: tipoSel,
+    tema: $("#fTema").value.trim(),
+    subtema: $("#fSub").value.trim() || "General",
+    contenido: $("#fContent").value.trim(),
+    respuesta: tipoSel === "Pregunta" ? $("#fAnswer").value.trim() : "",
+    importante: $("#fImp").checked,
+  };
+  if (!data.tema || !data.contenido) return;
+  if (editing) Object.assign(editing, data);
+  else notes.push({ id: uid(), fecha: new Date().toISOString(), ...data });
+  save(); $("#dlgEdit").close(); renderAll();
+  toast(editing ? "Cambios guardados 💾" : "¡Guardado! 🌸");
+});
+
+/* ===================== Repasar ===================== */
+let deck = [], pos = 0;
+
+function buildDeck() {
+  const tema = $("#studyTema").value;
+  const soloImp = $("#studyImp").checked;
+  deck = notes
+    .filter((n) => (!tema || n.tema === tema) && (!soloImp || n.importante))
+    .filter((n) => n.tipo === "Apunte" || n.respuesta.trim())
+    .map((n) => n.tipo === "Apunte"
+      ? { tema: n.tema, front: `¿Qué recuerdas de ${n.tema}${n.subtema !== "General" ? " — " + n.subtema : ""}?`, back: n.contenido }
+      : { tema: n.tema, front: n.contenido, back: n.respuesta });
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  pos = 0;
+}
+function renderStudyOptions() {
+  const temas = [...new Set(notes.map((n) => n.tema))].sort((a, b) => a.localeCompare(b, "es"));
+  const cur = $("#studyTema").value;
+  $("#studyTema").innerHTML = `<option value="">Todos los temas</option>` +
+    temas.map((t) => `<option ${t === cur ? "selected" : ""}>${esc(t)}</option>`).join("");
+}
+function renderStudy() {
+  const area = $("#studyArea");
+  if (!deck.length) {
+    area.innerHTML = `<div class="empty"><span class="big">🃏</span>No hay tarjetas todavía.<br>Escribe apuntes o responde tus preguntas para crearlas.</div>`;
+    return;
+  }
+  if (pos >= deck.length) {
+    area.innerHTML = `<div class="empty"><span class="big">🎉</span><b>¡Terminaste el repaso!</b><br>Repasaste ${deck.length} tarjeta(s).</div>
+      <div class="study-bar"><button class="btn primary" id="again">🔁 Repasar otra vez</button></div>`;
+    $("#again").onclick = () => { buildDeck(); renderStudy(); };
+    return;
+  }
+  const c = deck[pos];
+  area.innerHTML = `
+    <div class="flip" id="flip">
+      <div class="flip-inner">
+        <div class="face front"><span class="hint">${esc(c.tema)}</span><p class="q">${esc(c.front)}</p><span class="hint">Toca para ver la respuesta</span></div>
+        <div class="face back">${esc(c.back)}</div>
+      </div>
+    </div>
+    <div class="study-bar">
+      <button class="btn" id="repeat">🔁 Repasar luego</button>
+      <button class="btn primary" id="know">💗 Me la sé</button>
+    </div>
+    <p class="progress">Tarjeta ${pos + 1} de ${deck.length}</p>`;
+  $("#flip").onclick = (e) => e.currentTarget.classList.toggle("flipped");
+  $("#know").onclick = () => { pos++; renderStudy(); };
+  $("#repeat").onclick = () => { deck.push(deck[pos]); pos++; renderStudy(); };
+}
+$("#studyTema").addEventListener("change", () => { buildDeck(); renderStudy(); });
+$("#studyImp").addEventListener("change", () => { buildDeck(); renderStudy(); });
+
+/* ===================== Preguntas ===================== */
+function renderQuestions() {
+  const qs = notes.filter((n) => n.tipo === "Pregunta").sort((a, b) => (b.fecha > a.fecha ? 1 : -1));
+  const pend = qs.filter((n) => !n.respuesta.trim());
+  const done = qs.filter((n) => n.respuesta.trim());
+  if (!qs.length) {
+    $("#questionsArea").innerHTML = `<div class="empty"><span class="big">💭</span>Aquí aparecerán tus dudas.<br>Toca <b>+</b> y elige <b>Pregunta</b>.</div>`;
+    return;
+  }
+  const pendHtml = pend.map((n) => {
+    const [c, cs] = colorFor(n.tema);
+    return `<article class="note q-card" style="--c:${c};--cs:${cs}" data-id="${n.id}">
+      <div class="note-head"><span class="tag">${esc(n.tema)}</span><span class="date">${fmtDate(n.fecha)}</span></div>
+      <p class="note-body" style="-webkit-line-clamp:unset">${esc(n.contenido)}</p>
+      <textarea class="input" placeholder="Escribe la respuesta cuando la encuentres…" style="min-height:80px"></textarea>
+      <div class="note-actions"><button class="btn primary q-save">Guardar respuesta</button></div>
+    </article>`;
+  }).join("");
+  $("#questionsArea").innerHTML =
+    `<h3 class="fredoka">⏳ Por responder (${pend.length})</h3>` +
+    (pend.length ? `<div class="list">${pendHtml}</div>` : `<p class="hint">No tienes dudas pendientes 🎉</p>`) +
+    `<h3 class="fredoka" style="margin-top:26px">✅ Respondidas (${done.length})</h3>` +
+    `<div class="list">${done.map(noteCard).join("")}</div>`;
+}
+$("#questionsArea").addEventListener("click", (e) => {
+  const card = e.target.closest(".note");
+  if (!card) return;
+  const n = notes.find((x) => x.id === card.dataset.id);
+  if (e.target.closest(".q-save")) {
+    const txt = card.querySelector("textarea").value.trim();
+    if (!txt) return toast("Escribe la respuesta primero ✍️");
+    n.respuesta = txt; save(); renderAll(); toast("¡Pregunta respondida! ✅");
+  } else {
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "edit") openEditor(n);
+    else if (act === "star") { n.importante = !n.importante; save(); renderAll(); }
+  }
+});
+
+/* ===================== Glosario ===================== */
+function renderGlossary() {
+  const q = norm($("#glossSearch").value);
+  const items = Object.entries(GLOSARIO).filter(([t, d]) => !q || norm(t + " " + d).includes(q));
+  $("#glossList").innerHTML = items.length
+    ? items.map(([t, d]) => `<div class="term"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")
+    : `<div class="empty">No encontré ese término.</div>`;
+}
+$("#glossSearch").addEventListener("input", renderGlossary);
+
+/* ===================== Navegación ===================== */
+function show(view) {
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.view === view));
+  if (view === "study") { renderStudyOptions(); buildDeck(); renderStudy(); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => show(t.dataset.view)));
+
+/* ===================== Ajustes, exportar e importar ===================== */
+$("#btnSettings").addEventListener("click", () => {
+  $("#sName").value = localStorage.getItem(KEY_NAME) ?? NOMBRE_INICIAL;
+  $("#dlgSettings").showModal();
+});
+$("#btnCloseSettings").addEventListener("click", () => {
+  localStorage.setItem(KEY_NAME, $("#sName").value.trim());
+  $("#dlgSettings").close(); renderHeader();
+});
+$("#btnExport").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `apuntes-obstetricia-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("#btnImport").addEventListener("click", () => $("#fileImport").click());
+
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur); rows.push(row); row = []; cur = "";
+    } else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim()));
+}
+function fromCSV(text) {
+  const [head, ...rows] = parseCSV(text.replace(/^﻿/, ""));
+  const idx = (name) => head.findIndex((h) => norm(h.trim()) === norm(name));
+  const g = (r, name) => (idx(name) >= 0 ? (r[idx(name)] ?? "").trim() : "");
+  return rows.map((r) => {
+    const f = new Date(g(r, "Fecha").replace(" ", "T"));
+    return {
+      id: uid(),
+      fecha: isNaN(f) ? new Date().toISOString() : f.toISOString(),
+      tipo: g(r, "Tipo") === "Pregunta" ? "Pregunta" : "Apunte",
+      tema: g(r, "Tema") || "Sin tema",
+      subtema: g(r, "Subtema") || "General",
+      contenido: g(r, "Contenido"),
+      respuesta: g(r, "Respuesta"),
+      importante: ["si", "sí", "true", "1"].includes(norm(g(r, "Importante"))),
+    };
+  }).filter((n) => n.contenido);
+}
+$("#fileImport").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    let nuevos = file.name.toLowerCase().endsWith(".json") ? JSON.parse(text) : fromCSV(text);
+    if (!Array.isArray(nuevos)) throw new Error("formato");
+    const firma = (n) => [n.tipo, n.tema, n.contenido].join("|");
+    const existentes = new Set(notes.map(firma));
+    nuevos = nuevos
+      .filter((n) => n && n.contenido && !existentes.has(firma(n)))
+      .map((n) => ({ subtema: "General", respuesta: "", importante: false, tipo: "Apunte", ...n, id: n.id || uid() }));
+    notes.push(...nuevos);
+    save(); renderAll();
+    toast(`Importé ${nuevos.length} apunte(s) 📥`);
+  } catch {
+    toast("No pude leer ese archivo 😕");
+  }
+  e.target.value = "";
+});
+
+/* ===================== Inicio ===================== */
+$("#dlTemas").innerHTML = Object.keys(TEMAS).map((t) => `<option value="${esc(t)}">`).join("");
+function renderAll() {
+  renderHeader(); renderNotes(); renderQuestions(); renderGlossary();
+  if ($("#view-study").classList.contains("active")) { renderStudyOptions(); }
+}
+renderAll();
+</script>
+</body>
+</html>
