@@ -212,12 +212,49 @@
 
   footer { text-align: center; color: var(--muted); font-size: .8rem; margin: 30px 0 0; }
 
+  /* Inicio de sesión */
+  .login {
+    position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px;
+    background:
+      radial-gradient(circle at 15% 10%, #ffd6e6 0, transparent 45%),
+      radial-gradient(circle at 90% 85%, #e6dbff 0, transparent 45%),
+      var(--bg);
+  }
+  .login-card {
+    background: var(--card); border-radius: 32px; padding: 36px 28px; max-width: 380px; width: 100%;
+    text-align: center; box-shadow: 0 20px 50px rgba(236,106,154,.18);
+  }
+  .login-logo { font-size: 3.4rem; animation: beat 2.4s ease-in-out infinite; }
+  .login-card h1 { font-size: 1.5rem; margin: 10px 0 8px; }
+  .login-card .sub { margin: 0 0 24px; line-height: 1.5; }
+  .btn.google {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+    border: 2px solid var(--line); box-shadow: none; padding: 13px 18px;
+  }
+  .btn.google:hover { border-color: var(--pink); }
+  .login-msg { min-height: 1.2em; margin: 16px 0 0; }
+  .login-msg.error { color: #d0476f; font-weight: 700; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
+
+<!-- Pantalla de inicio de sesión (solo si Firebase está configurado) -->
+<div class="login hidden" id="login">
+  <div class="login-card">
+    <div class="login-logo">🌸</div>
+    <h1>Mis apuntes de Obstetricia</h1>
+    <p class="sub">Inicia sesión para guardar tus apuntes en tu cuenta y verlos en todos tus dispositivos.</p>
+    <button class="btn google hidden" id="btnLogin">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Continuar con Google
+    </button>
+    <p class="hint login-msg" id="loginMsg">Cargando…</p>
+  </div>
+</div>
 
 <div class="wrap">
   <header>
@@ -317,8 +354,13 @@
     <h2>⚙️ Ajustes</h2>
     <label class="f" for="sName">¿Cómo te llamas?</label>
     <input class="input" id="sName" placeholder="Tu nombre" maxlength="30">
+    <div id="accountBox" class="hidden">
+      <label class="f">Cuenta</label>
+      <p class="hint" style="margin:0 0 8px" id="accountEmail"></p>
+      <button class="btn" id="btnLogout" style="width:100%">🚪 Cerrar sesión</button>
+    </div>
     <label class="f">Copia de seguridad</label>
-    <p class="hint" style="margin-top:0">Tus apuntes se guardan en este navegador. Descarga una copia de vez en cuando, o para pasarlos a otro dispositivo.</p>
+    <p class="hint" style="margin-top:0" id="backupHint">Tus apuntes se guardan en este navegador. Descarga una copia de vez en cuando, o para pasarlos a otro dispositivo.</p>
     <div class="dlg-actions" style="margin-top:8px">
       <button class="btn" id="btnExport">⬇️ Descargar copia</button>
       <button class="btn" id="btnImport">⬆️ Importar</button>
@@ -335,7 +377,20 @@
 <datalist id="dlSubs"></datalist>
 <div class="toast" id="toast"></div>
 
-<script>
+<script type="module">
+/* ===================== Firebase ===================== */
+// Pega aquí la configuración de tu proyecto de Firebase
+// (Configuración del proyecto → Tus apps → App web → "Configuración del SDK").
+// Si lo dejas vacío, la página funciona sin cuenta y guarda todo en el navegador.
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDd•••••••••••••••••••••••••••••••",
+  authDomain: "obstetricia-notes.firebaseapp.com",
+  projectId: "obstetricia-notes",
+  storageBucket: "obstetricia-notes.firebasestorage.app",
+  messagingSenderId: "815712394307",
+  appId: "1:815712394307:web:2b99397ff4c094c195c8f6",
+};
+
 /* ===================== Contenido ===================== */
 // Escribe aquí su nombre para que ya aparezca al abrir la página (también se puede cambiar en ⚙️).
 const NOMBRE_INICIAL = "";
@@ -386,14 +441,62 @@ const COLORES = [
 /* ===================== Datos ===================== */
 const KEY = "obstetricia-apuntes-v1";
 const KEY_NAME = "obstetricia-nombre";
-let notes = [];
-try { notes = JSON.parse(localStorage.getItem(KEY)) || []; } catch { notes = []; }
+const SDK = "https://www.gstatic.com/firebasejs/11.0.2/";
+const CLOUD = Object.keys(FIREBASE_CONFIG).length > 0;
 
-const save = () => localStorage.setItem(KEY, JSON.stringify(notes));
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+let notes = [];
+let nombre = localStorage.getItem(KEY_NAME) ?? NOMBRE_INICIAL;
+let user = null;      // usuario de Firebase con sesión iniciada
+let fb = null;        // funciones de Firebase
+let auth = null, db = null, unsubNotes = null;
+
+function loadLocal() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+}
+const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(notes));
+const noteDoc = (id) => fb.doc(db, "users", user.uid, "notes", id);
+const fields = ({ fecha, tipo, tema, subtema, contenido, respuesta, importante }) =>
+  ({ fecha, tipo, tema, subtema, contenido, respuesta: respuesta || "", importante: !!importante });
+
+function upsertLocal(n) {
+  const i = notes.findIndex((x) => x.id === n.id);
+  if (i >= 0) notes[i] = n; else notes.push(n);
+}
+function cloudError(e) {
+  console.error(e);
+  toast("No se pudo guardar en tu cuenta 😕");
+}
+function putNote(n) {
+  upsertLocal(n);
+  if (!user) return saveLocal();
+  fb.setDoc(noteDoc(n.id), fields(n)).catch(cloudError);
+}
+function delNote(id) {
+  notes = notes.filter((x) => x.id !== id);
+  if (!user) return saveLocal();
+  fb.deleteDoc(noteDoc(id)).catch(cloudError);
+}
+async function putMany(list) {
+  list.forEach(upsertLocal);
+  if (!user) { saveLocal(); return true; }
+  try {
+    for (let i = 0; i < list.length; i += 400) {
+      const batch = fb.writeBatch(db);
+      list.slice(i, i + 400).forEach((n) => batch.set(noteDoc(n.id), fields(n)));
+      await batch.commit();
+    }
+    return true;
+  } catch (e) { cloudError(e); return false; }
+}
+function setName(v) {
+  nombre = v;
+  if (!user) return localStorage.setItem(KEY_NAME, v);
+  fb.setDoc(fb.doc(db, "users", user.uid), { nombre: v }, { merge: true }).catch(cloudError);
+}
+const uid =() => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function colorFor(tema) {
   let h = 0;
@@ -414,7 +517,7 @@ function toast(msg) {
 
 /* ===================== Encabezado ===================== */
 function renderHeader() {
-  const name = localStorage.getItem(KEY_NAME) ?? NOMBRE_INICIAL;
+  const name = nombre;
   $("#hello").innerHTML = `Hola${name ? ", " + esc(name) : ""} <span class="heart">💗</span>`;
   $("#subtitle").textContent = FRASES[new Date().getDate() % FRASES.length];
   const apuntes = notes.filter((n) => n.tipo === "Apunte").length;
@@ -481,7 +584,7 @@ $("#notesList").addEventListener("click", (e) => {
   const act = e.target.closest("[data-act]")?.dataset.act;
   if (act === "star") {
     n.importante = !n.importante;
-    save(); renderAll();
+    putNote(n); renderAll();
     toast(n.importante ? "Marcado como importante ⭐" : "Ya no es importante");
   } else if (act === "edit") {
     openEditor(n);
@@ -525,8 +628,8 @@ $("#btnAdd").addEventListener("click", () => openEditor());
 $("#btnCancel").addEventListener("click", () => $("#dlgEdit").close());
 $("#btnDelete").addEventListener("click", () => {
   if (!editing || !confirm("¿Borrar este apunte? No se puede deshacer.")) return;
-  notes = notes.filter((x) => x.id !== editing.id);
-  save(); $("#dlgEdit").close(); renderAll(); toast("Apunte borrado 🗑️");
+  delNote(editing.id);
+  $("#dlgEdit").close(); renderAll(); toast("Apunte borrado 🗑️");
 });
 $("#formEdit").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -539,9 +642,9 @@ $("#formEdit").addEventListener("submit", (e) => {
     importante: $("#fImp").checked,
   };
   if (!data.tema || !data.contenido) return;
-  if (editing) Object.assign(editing, data);
-  else notes.push({ id: uid(), fecha: new Date().toISOString(), ...data });
-  save(); $("#dlgEdit").close(); renderAll();
+  if (editing) putNote(Object.assign(editing, data));
+  else putNote({ id: uid(), fecha: new Date().toISOString(), ...data });
+  $("#dlgEdit").close(); renderAll();
   toast(editing ? "Cambios guardados 💾" : "¡Guardado! 🌸");
 });
 
@@ -629,11 +732,11 @@ $("#questionsArea").addEventListener("click", (e) => {
   if (e.target.closest(".q-save")) {
     const txt = card.querySelector("textarea").value.trim();
     if (!txt) return toast("Escribe la respuesta primero ✍️");
-    n.respuesta = txt; save(); renderAll(); toast("¡Pregunta respondida! ✅");
+    n.respuesta = txt; putNote(n); renderAll(); toast("¡Pregunta respondida! ✅");
   } else {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "edit") openEditor(n);
-    else if (act === "star") { n.importante = !n.importante; save(); renderAll(); }
+    else if (act === "star") { n.importante = !n.importante; putNote(n); renderAll(); }
   }
 });
 
@@ -658,12 +761,23 @@ document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () 
 
 /* ===================== Ajustes, exportar e importar ===================== */
 $("#btnSettings").addEventListener("click", () => {
-  $("#sName").value = localStorage.getItem(KEY_NAME) ?? NOMBRE_INICIAL;
+  $("#sName").value = nombre;
+  $("#accountBox").classList.toggle("hidden", !user);
+  if (user) {
+    $("#accountEmail").textContent = `Sesión iniciada como ${user.email}`;
+    $("#backupHint").textContent = "Tus apuntes se guardan en tu cuenta y se sincronizan entre tus dispositivos. También puedes descargar una copia.";
+  }
   $("#dlgSettings").showModal();
 });
 $("#btnCloseSettings").addEventListener("click", () => {
-  localStorage.setItem(KEY_NAME, $("#sName").value.trim());
+  const v = $("#sName").value.trim();
+  if (v !== nombre) setName(v);
   $("#dlgSettings").close(); renderHeader();
+});
+$("#btnLogout").addEventListener("click", async () => {
+  if (!confirm("¿Cerrar sesión en este dispositivo?")) return;
+  $("#dlgSettings").close();
+  await fb.signOut(auth);
 });
 $("#btnExport").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
@@ -694,7 +808,7 @@ function parseCSV(text) {
   return rows.filter((r) => r.some((c) => c.trim()));
 }
 function fromCSV(text) {
-  const [head, ...rows] = parseCSV(text.replace(/^﻿/, ""));
+  const [head, ...rows] = parseCSV(text.replace(/^\uFEFF/, ""));
   const idx = (name) => head.findIndex((h) => norm(h.trim()) === norm(name));
   const g = (r, name) => (idx(name) >= 0 ? (r[idx(name)] ?? "").trim() : "");
   return rows.map((r) => {
@@ -723,8 +837,8 @@ $("#fileImport").addEventListener("change", async (e) => {
     nuevos = nuevos
       .filter((n) => n && n.contenido && !existentes.has(firma(n)))
       .map((n) => ({ subtema: "General", respuesta: "", importante: false, tipo: "Apunte", ...n, id: n.id || uid() }));
-    notes.push(...nuevos);
-    save(); renderAll();
+    await putMany(nuevos);
+    renderAll();
     toast(`Importé ${nuevos.length} apunte(s) 📥`);
   } catch {
     toast("No pude leer ese archivo 😕");
@@ -738,7 +852,97 @@ function renderAll() {
   renderHeader(); renderNotes(); renderQuestions(); renderGlossary();
   if ($("#view-study").classList.contains("active")) { renderStudyOptions(); }
 }
-renderAll();
+
+/* ===================== Cuenta ===================== */
+function showLogin(state, msg = "") {
+  $("#login").classList.toggle("hidden", state === null);
+  $("#btnLogin").classList.toggle("hidden", state !== "signin");
+  $("#loginMsg").textContent = msg || (state === "loading" ? "Cargando…" : "");
+  $("#loginMsg").classList.toggle("error", state === "error" || (state === "signin" && !!msg));
+}
+
+const LOGIN_ERRORS = {
+  "auth/unauthorized-domain": "Este sitio no está autorizado en Firebase. Agrégalo en Authentication → Configuración → Dominios autorizados.",
+  "auth/operation-not-allowed": "El inicio de sesión con Google no está activado en Firebase.",
+  "auth/invalid-api-key": "La configuración de Firebase no es válida. Revisa que la pegaste completa.",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "La configuración de Firebase no es válida. Revisa que la pegaste completa.",
+  "auth/network-request-failed":"Sin conexión a internet. Inténtalo de nuevo.",
+};
+
+async function login() {
+  const provider = new fb.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  showLogin("signin", "Abriendo Google…");
+  try {
+    await fb.signInWithPopup(auth, provider);
+  } catch (e) {
+    if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+      try { return await fb.signInWithRedirect(auth, provider); } catch (e2) { e = e2; }
+    }
+    const cancelado = e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request";
+    showLogin("signin", cancelado ? "" : (LOGIN_ERRORS[e.code] || `No se pudo iniciar sesión (${e.code || e.message}).`));
+  }
+}
+$("#btnLogin").addEventListener("click", login);
+
+async function onUser(u) {
+  if (unsubNotes) { unsubNotes(); unsubNotes = null; }
+  user = u;
+  if (!u) {
+    notes = []; nombre = "";
+    renderAll();
+    showLogin("signin");
+    return;
+  }
+  showLogin(null);
+  try {
+    const perfil = await fb.getDoc(fb.doc(db, "users", u.uid));
+    nombre = perfil.data()?.nombre ?? (u.displayName || "").split(" ")[0];
+  } catch { nombre = (u.displayName || "").split(" ")[0]; }
+  renderHeader();
+
+  // La primera vez, sube a la cuenta lo que estaba guardado en este navegador.
+  const locales = loadLocal();
+  if (locales.length && await putMany(locales)) {
+    localStorage.removeItem(KEY);
+    toast(`Subí ${locales.length} apunte(s) a tu cuenta ☁️`);
+  }
+
+  unsubNotes = fb.onSnapshot(
+    fb.collection(db, "users", u.uid, "notes"),
+    (snap) => {
+      notes = snap.docs.map((d) => ({ subtema: "General", respuesta: "", importante: false, ...d.data(), id: d.id }));
+      renderAll();
+    },
+    (e) => { console.error(e); toast("No pude leer tus apuntes 😕"); },
+  );
+}
+
+/* ===================== Inicio ===================== */
+if (!CLOUD) {
+  notes = loadLocal();
+  renderAll();
+} else {
+  showLogin("loading");
+  renderAll();
+  try {
+    const [appMod, authMod, fsMod] = await Promise.all([
+      import(SDK + "firebase-app.js"),
+      import(SDK + "firebase-auth.js"),
+      import(SDK + "firebase-firestore.js"),
+    ]);
+    fb = { ...appMod, ...authMod, ...fsMod };
+    const app = fb.initializeApp(FIREBASE_CONFIG);
+    auth = fb.getAuth(app);
+    db = fb.initializeFirestore(app, {
+      localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }),
+    });
+    fb.onAuthStateChanged(auth, onUser);
+  } catch (e) {
+    console.error(e);
+    showLogin("error", "No se pudo conectar. Revisa tu internet y recarga la página.");
+  }
+}
 </script>
 </body>
 </html>
